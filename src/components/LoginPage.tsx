@@ -1,10 +1,30 @@
-import { useState } from 'react';
+import { useState, FormEvent, ChangeEvent, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Footer } from './Footer';
+import { useAuth } from '../contexts/AuthContext';
+import { Shield, UserCog } from 'lucide-react';
+
+const DEMO_OWNER_EMAIL = 'owner@bizsense.com';
+const DEMO_MANAGER_EMAIL = 'manager@bizsense.com';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const [isLogin, setIsLogin] = useState(false);
+  const { login, signUp } = useAuth();
+  const [isLogin, setIsLogin] = useState(true);
+  const [loginRole, setLoginRole] = useState<'owner' | 'manager'>('owner');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState(DEMO_OWNER_EMAIL);
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
+  const [loginError, setLoginError] = useState('');
+
+  // When switching login role, pre-fill the demo email
+  useEffect(() => {
+    if (isLogin) {
+      setEmail(loginRole === 'owner' ? DEMO_OWNER_EMAIL : DEMO_MANAGER_EMAIL);
+      setLoginError('');
+    }
+  }, [isLogin, loginRole]);
 
   return (
     <div className="min-h-screen bg-black relative overflow-hidden">
@@ -24,7 +44,14 @@ export function LoginPage() {
               {isLogin ? 'Welcome Back' : 'Create New Account'}
             </h1>
             <button
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setLoginError('');
+                setName('');
+                setEmail('');
+                setPassword('');
+                setErrors({});
+              }}
               className="text-purple-400 hover:text-purple-300 transition-colors"
             >
               {isLogin ? "Don't have an account? Sign Up" : 'Already Registered? Login'}
@@ -33,39 +60,112 @@ export function LoginPage() {
           
           {/* Right Side - Form */}
           <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8">
-            <form className="space-y-6">
+            {isLogin && (
+              <div className="mb-6">
+                <p className="text-white text-sm font-medium mb-3">Log in as</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setLoginRole('owner')}
+                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border transition-colors ${
+                      loginRole === 'owner'
+                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-200'
+                        : 'bg-white/5 border-white/20 text-white/70 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <Shield className="w-5 h-5 shrink-0" />
+                    <span>Owner</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLoginRole('manager')}
+                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border transition-colors ${
+                      loginRole === 'manager'
+                        ? 'bg-sky-500/20 border-sky-500/50 text-sky-200'
+                        : 'bg-white/5 border-white/20 text-white/70 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <UserCog className="w-5 h-5 shrink-0" />
+                    <span>Manager</span>
+                  </button>
+                </div>
+              </div>
+            )}
+            <form
+              className="space-y-6"
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                setLoginError('');
+                const newErrors: { name?: string; email?: string; password?: string } = {};
+                if (!email.trim()) newErrors.email = 'Email is required';
+                if (!password) newErrors.password = 'Password is required';
+                if (!isLogin && !name.trim()) newErrors.name = 'Name is required';
+                setErrors(newErrors);
+                if (Object.keys(newErrors).length === 0) {
+                  if (isLogin) {
+                    const result = login(email, password);
+                    if (result.success) {
+                      navigate('/dashboard');
+                    } else {
+                      setLoginError(result.error ?? 'Invalid credentials');
+                    }
+                  } else {
+                    signUp(email, name);
+                    navigate('/dashboard');
+                  }
+                }
+              }}
+            >
               {!isLogin && (
                 <div>
                   <label className="block text-white/80 mb-2">Name</label>
                   <input
                     type="text"
                     placeholder="Enter your name"
-                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-purple-500"
+                    value={name}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+                    className={`w-full px-4 py-3 bg-white/10 border rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-purple-500 ${errors.name ? 'border-red-400' : 'border-white/20'}`}
                   />
+                  {errors.name && <p className="text-sm text-red-400 mt-1">{errors.name}</p>}
                 </div>
               )}
-              
+
               <div>
                 <label className="block text-white/80 mb-2">Email</label>
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-purple-500"
+                  value={email}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                  className={`w-full px-4 py-3 bg-white/10 border rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-purple-500 ${errors.email ? 'border-red-400' : 'border-white/20'}`}
                 />
+                {errors.email && <p className="text-sm text-red-400 mt-1">{errors.email}</p>}
               </div>
-              
+
               <div>
                 <label className="block text-white/80 mb-2">Password</label>
                 <input
                   type="password"
                   placeholder="Enter your password"
-                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-purple-500"
+                  value={password}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                  className={`w-full px-4 py-3 bg-white/10 border rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-purple-500 ${errors.password ? 'border-red-400' : 'border-white/20'}`}
                 />
+                {errors.password && <p className="text-sm text-red-400 mt-1">{errors.password}</p>}
               </div>
-              
+
+              {loginError && (
+                <p className="text-sm text-red-400">{loginError}</p>
+              )}
+
+              {isLogin && (
+                <p className="text-xs text-white/80">
+                  Demo password: {loginRole === 'owner' ? 'owner123' : 'manager123'}
+                </p>
+              )}
+
               <button
-                type="button"
-                onClick={() => navigate('/dashboard')}
+                type="submit"
                 className="w-full py-3 bg-white text-black rounded-full hover:bg-gray-100 transition-all transform hover:scale-105 text-center"
               >
                 {isLogin ? 'Login' : 'Sign Up'}

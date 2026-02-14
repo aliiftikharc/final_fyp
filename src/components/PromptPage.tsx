@@ -17,7 +17,7 @@ export function PromptPage() {
       <header className="relative z-10 bg-gradient-to-r from-purple-900/30 to-violet-900/30 backdrop-blur-sm border-b border-purple-500/20 px-8 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={'../../public/logo.png'} alt="BizSense AI" className="h-10" />
+            <img src={'/logo.png'} alt="BizSense AI" className="h-10" />
           </div>
           
           <div className="flex items-center gap-6">
@@ -36,38 +36,40 @@ export function PromptPage() {
       </header>
       
       <main className="relative z-10 flex h-[calc(100vh-80px)]">
-        <aside className="w-80 shrink-0 border-r border-purple-500/20 bg-black/40 backdrop-blur-sm px-4 py-6 flex flex-col">
-          <div className="px-3 mb-2">
-            <span className="text-white/70 text-sm">Chats</span>
-          </div>
-          <div className="px-3 mb-4">
+        <aside className="w-80 shrink-0 border-r border-purple-500/20 bg-black/40 backdrop-blur-sm flex flex-col">
+          <div className="p-4 border-b border-purple-500/20">
+            <p className="text-white text-xs font-medium uppercase tracking-wider mb-3">Chat history</p>
             <button
               onClick={() => navigate('/prompt')}
-              className="w-full flex items-center gap-3 px-3 py-3 rounded-lg bg-white/5 border border-purple-500/20 text-white/80 hover:text-white hover:bg-purple-600/10 hover:border-purple-500/40 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-purple-500/20 border border-purple-500/30 text-white text-sm font-medium hover:bg-purple-500/30 hover:border-purple-500/50 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>New Chat</span>
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto space-y-2 px-3">
-            {[
-              'Q3 Revenue Summary',
-              'Marketing ROI by Channel',
-              'Customer Churn Drivers',
-              'Weekly Sales Snapshot',
-              'Top 10 Products',
-              'Regional Performance',
-              'Forecast: Aug 2025',
-              'Inventory Turnover',
-            ].map((title, i) => (
-              <button
-                key={i}
-                className="w-full flex items-center gap-3 px-3 py-3 rounded-lg bg-white/5 border border-purple-500/20 text-white/80 hover:text-white hover:bg-purple-600/10 hover:border-purple-500/40 transition-colors"
-              >
-                <MessageSquare className="w-4 h-4 text-white/60" />
-                <span className="truncate">{title}</span>
-              </button>
-            ))}
+          <div className="flex-1 overflow-y-auto py-3 px-3 min-h-0">
+            <ul className="space-y-1">
+              {[
+                'Q3 Revenue Summary',
+                'Marketing ROI by Channel',
+                'Customer Churn Drivers',
+                'Weekly Sales Snapshot',
+                'Top 10 Products',
+                'Regional Performance',
+                'Forecast: Aug 2025',
+                'Inventory Turnover',
+              ].map((title, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-white hover:bg-white/10 transition-colors group"
+                  >
+                    <MessageSquare className="w-4 h-4 shrink-0 text-white" />
+                    <span className="truncate text-sm">{title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         </aside>
 

@@ -12,7 +12,7 @@ export function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <img src={'../../public/logo.png'} alt="BizSense AI" className="h-10" />
+              <img src={'/logo.png'} alt="BizSense AI" className="h-10" />
             </div>
             <p className="text-white/60 mb-4">
               Turning your business data into intelligent decisions with AI-powered analytics.

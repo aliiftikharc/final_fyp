@@ -1,5 +1,5 @@
 
-  {
+{
       "name": "High-Fidelity UI Mockup",
       "version": "0.1.0",
       "private": true,
@@ -53,11 +53,9 @@
           "@vitejs/plugin-react-swc": "^3.10.2",
           "vite": "6.3.5"
       },
-    "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-}
+      "scripts": {
+          "dev": "vite",
+          "build": "vite build"
+      }
 
   }
